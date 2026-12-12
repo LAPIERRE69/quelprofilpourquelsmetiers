@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel profil pour quels métiers ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column. One question per screen, results as stacked sections. */
+:root {
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --ink: #14213d;
+  --muted: #55627f;
+  --line: #d3dbea;
+  --accent: #2457d6;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eafc;
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1526; --surface: #172036; --ink: #eef2fb; --muted: #a0aecb;
+    --line: #2b3855; --accent: #86a8ff; --accent-ink: #0e1526; --accent-soft: #1f2d52;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1526; --surface: #172036; --ink: #eef2fb; --muted: #a0aecb;
+  --line: #2b3855; --accent: #86a8ff; --accent-ink: #0e1526; --accent-soft: #1f2d52;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 18px/1.55 var(--font-body); }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 56px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0 0 .5em; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 800; }
+h2 { font-size: 1.5rem; font-weight: 800; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0 0 .8em; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; font-weight: 700; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 12px 22px; min-height: 52px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: .95rem; color: var(--muted); }
+.progress { height: 10px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+.progress > i { display: block; height: 100%; background: var(--accent); }
+.kicker { font-weight: 700; color: var(--accent); font-size: .95rem; margin-bottom: 6px; }
+.question { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.35rem, 4.6vw, 1.8rem); line-height: 1.3; margin: 8px 0 24px; text-wrap: balance; }
+.opts3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.opt { font: inherit; text-align: center; border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 14px 8px; min-height: 76px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: border-color .12s, background .12s; }
+.opt:hover { border-color: var(--accent); }
+.opt .big { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.opt .lbl { font-size: .95rem; font-weight: 700; }
+.opt.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.optsAB { display: flex; flex-direction: column; gap: 12px; }
+.optAB { font: inherit; text-align: left; display: flex; gap: 14px; align-items: flex-start; border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 16px; min-height: 76px; cursor: pointer; transition: border-color .12s, background .12s; }
+.optAB:hover { border-color: var(--accent); }
+.optAB .ltr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; }
+.optAB.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.optAB.on .ltr { background: var(--accent-ink); color: var(--accent); }
+.nav { display: flex; justify-content: space-between; margin-top: 24px; }
+.hint { font-size: .9rem; color: var(--muted); margin-top: 16px; }
+label.field { display: block; font-weight: 700; margin: 18px 0 6px; }
+input[type=text] { font: inherit; width: 100%; max-width: 320px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+ul.clean { margin: 0; padding-left: 1.2em; }
+ul.clean li { margin-bottom: 6px; }
+.code { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.6rem); letter-spacing: .08em; color: var(--accent); line-height: 1; margin: 6px 0 10px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 54px; gap: 10px; align-items: center; margin-bottom: 10px; }
+.bar .name { font-weight: 700; font-size: .98rem; }
+.bar .track { height: 14px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+.bar .track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bar .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--ink); font-size: .85rem; font-weight: 700; margin-right: 6px; }
+.chip.hit { background: var(--accent); color: var(--accent-ink); }
+.dom { border-left: 6px solid var(--accent); }
+.dom .rank { font-weight: 700; color: var(--accent); font-size: .9rem; }
+.dom .jobs { font-size: .97rem; color: var(--muted); }
+details.more { margin-bottom: 16px; }
+details.more > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 10px 0; }
+.axis { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 8px; font-size: .98rem; }
+.axis .l { text-align: right; } .axis .r { text-align: left; }
+.axis b { font-variant-numeric: tabular-nums; }
+.axis .win { color: var(--accent); font-weight: 700; }
+.tie { background: var(--accent-soft); border-radius: 10px; padding: 12px; margin: 8px 0 14px; }
+.tie .btn { min-height: 44px; padding: 8px 16px; }
+.note { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; color: var(--muted); font-size: .95rem; }
+textarea { width: 100%; min-height: 150px; font: inherit; font-size: .9rem; padding: 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+@media (max-width: 440px) { .bar { grid-template-columns: 1fr 54px; } .bar .track { grid-column: 1 / -1; grid-row: 2; } .bar .val { grid-row: 1; grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap"><main id="app"></main></div>
+<script>
+"use strict";
+/* ---------- Données : partie A (intérêts, modèle RIASEC) ---------- */
+var QA = [
+"Réparer un vélo, un scooter ou une machine",
+"Comprendre pourquoi une panne ou un problème se produit",
+"Dessiner, peindre ou créer des visuels",
+"Aider quelqu'un qui a un problème",
+"Convaincre quelqu'un d'acheter ou d'accepter mon idée",
+"Ranger et classer des documents ou des produits",
+"Construire ou monter un meuble, un abri, un objet",
+"Faire des expériences ou des tests pour voir ce qui se passe",
+"Faire des photos ou des vidéos et les monter",
+"Accueillir et renseigner des personnes",
+"Diriger une équipe ou un projet",
+"Utiliser un tableur ou un logiciel de gestion",
+"Travailler dehors (chantier, jardin, ferme, forêt)",
+"Mener l'enquête sur internet pour trouver une réponse difficile",
+"Décorer un lieu et imaginer une ambiance",
+"Expliquer quelque chose à une personne qui ne comprend pas",
+"Organiser un événement et prendre les décisions",
+"Suivre des consignes précises, étape par étape",
+"Utiliser des outils ou des machines",
+"Regarder des documentaires sur les sciences, la santé ou la nature",
+"Écrire des histoires, des textes ou des chansons",
+"M'occuper d'enfants, de personnes âgées ou de personnes malades",
+"Vendre des produits ou négocier un prix",
+"Vérifier que tout est correct, sans aucune erreur",
+"Conduire un engin ou un véhicule (camion, chariot, tracteur)",
+"Résoudre des énigmes ou des problèmes de logique",
+"Chanter, jouer d'un instrument, danser ou faire du théâtre",
+"Écouter les autres et leur donner des conseils",
+"Prendre des risques pour réussir",
+"Tenir un planning, un agenda ou un budget",
+"Cuisiner ou préparer des plats pour beaucoup de monde",
+"Analyser des chiffres pour en tirer des conclusions",
+"Imaginer des idées originales, différentes de celles des autres",
+"Organiser des activités ou des animations pour un groupe",
+"Créer ma propre entreprise ou mon propre commerce",
+"Gérer des stocks, des commandes ou des livraisons",
+"Installer ou brancher du matériel (électricité, ordinateur, réseau)",
+"Observer des animaux, des plantes ou le corps humain pour mieux les comprendre",
+"Créer des bijoux, des vêtements ou des objets",
+"Calmer une situation tendue entre deux personnes",
+"Parler devant un groupe pour présenter une idée",
+"Rédiger des courriers, des mails ou des comptes rendus bien présentés",
+"Démonter un objet pour comprendre comment il fonctionne",
+"Chercher des solutions nouvelles à un problème technique",
+"Présenter un produit de façon originale (affiche, vitrine, réseaux sociaux)",
+"Participer à des actions pour aider les autres (association, bénévolat)",
+"Relever des défis et atteindre des objectifs de résultats",
+"Travailler dans un lieu bien organisé où chacun sait ce qu'il doit faire",
+"Entretenir un jardin, un véhicule ou un bâtiment",
+"Comparer plusieurs produits ou plusieurs options avant de choisir",
+"Travailler dans un endroit où je peux m'exprimer librement",
+"Soigner, prendre soin des autres, donner les premiers secours",
+"Prendre des initiatives sans attendre qu'on me dise quoi faire",
+"Saisir des informations et mettre à jour des fichiers",
+"Faire un travail physique qui demande de l'adresse",
+"Poser beaucoup de questions pour comprendre en profondeur",
+"Visiter des musées, des expositions ou aller voir des spectacles",
+"Être en contact avec du public toute la journée",
+"Représenter mon équipe ou mon entreprise auprès de clients",
+"Gérer de l'argent : caisse, factures, comptes"
+];
+/* ---------- Données : partie B (façon d'être, 4 préférences inspirées du MBTI) ---------- */
+var QB = [
+["Après une journée chargée, je recharge mes batteries en voyant du monde.","Après une journée chargée, je recharge mes batteries seul(e), au calme."],
+["Je préfère des consignes claires, étape par étape.","Je préfère comprendre l'idée générale et me débrouiller à ma façon."],
+["Pour décider, je pars d'abord de la logique et des faits.","Pour décider, je pars d'abord de mes sentiments et de ceux des autres."],
+["J'aime planifier mon travail à l'avance.","J'aime m'adapter au fur et à mesure."],
+["Je préfère travailler seul(e) sur ma tâche.","Je préfère travailler en groupe et échanger en direct."],
+["J'aime imaginer des possibilités : « et si… ? »","J'aime m'appuyer sur des faits réels et vérifiés."],
+["Je fais attention à ne blesser personne, même si j'adoucis la vérité.","Je dis les choses franchement, même si ça peut vexer."],
+["Je travaille bien dans l'urgence, au dernier moment.","Je préfère finir en avance pour être tranquille."],
+["Je parle facilement à des inconnus.","J'ai besoin de temps pour être à l'aise avec des inconnus."],
+["Je fais confiance à ce que j'ai vu et déjà vécu.","Je fais confiance à mon intuition, à mon « feeling »."],
+["Une règle doit s'appliquer à tout le monde de la même façon.","Il faut tenir compte de la situation de chaque personne."],
+["Mes affaires sont rangées : je sais où tout se trouve.","Mes affaires sont en désordre, mais je m'y retrouve."],
+["Je réfléchis avant de parler, parfois longtemps.","Je réfléchis en parlant : les idées viennent en discutant."],
+["Je suis souvent dans mes pensées, à imaginer l'avenir.","Je suis plutôt concentré(e) sur ce qui se passe maintenant."],
+["Je suis touché(e) facilement par les problèmes des autres.","Je garde la tête froide face aux problèmes des autres."],
+["Je préfère laisser les options ouvertes le plus longtemps possible.","Je préfère décider vite et passer à autre chose."],
+["Je préfère un travail animé, avec du mouvement autour de moi.","Je préfère un travail au calme où je peux me concentrer."],
+["J'apprends mieux en faisant, en manipulant.","J'apprends mieux en comprenant le pourquoi et les idées générales."],
+["Dans un désaccord, je cherche qui a raison.","Dans un désaccord, je cherche d'abord que tout le monde se sente bien."],
+["J'aime avoir un emploi du temps fixe, avec des habitudes.","J'aime que chaque jour soit différent."],
+["J'ai quelques amis très proches.","J'ai beaucoup de copains et de connaissances."],
+["J'aime essayer de nouvelles méthodes, même si les anciennes marchent.","Si une méthode marche, je préfère la garder."],
+["Un bon chef est juste et attentionné.","Un bon chef est compétent et efficace."],
+["Les imprévus m'amusent.","Les imprévus m'énervent."],
+["En classe, je lève facilement la main.","En classe, je préfère attendre d'être sûr(e) avant de parler."],
+["Je remarque les détails (un objet déplacé, une faute, un changement de coiffure).","Je remarque plutôt l'ambiance générale ou le sens global."],
+["J'aime analyser un problème pour trouver la meilleure solution.","J'aime que tout le monde soit d'accord sur la solution."],
+["Je termine ce que j'ai commencé avant de passer à autre chose.","Je commence plusieurs choses en même temps."],
+["Je préfère observer d'abord ce qui se passe.","Je préfère me lancer directement dans l'action."],
+["Les métiers originaux ou qui n'existent pas encore m'attirent.","Les métiers concrets et bien connus me rassurent."],
+["Je me laisse guider par ce qui me tient à cœur.","Je me laisse guider par ce qui est le plus utile ou le plus rentable."],
+["Les règles, c'est utile, mais on peut s'arranger.","Les règles doivent être respectées."],
+["Je m'ennuie vite quand je suis seul(e) trop longtemps.","J'aime avoir de longs moments seul(e)."],
+["Pour décrire une chose, je donne des détails précis (taille, couleur, prix).","Pour décrire une chose, je la compare avec autre chose, j'utilise des images."],
+["On me dit que je suis plutôt rationnel(le) et logique.","On me dit que je suis plutôt sensible et chaleureux(se)."],
+["Je fais ma liste avant de partir (courses, valise).","Je me débrouille sur place."],
+["Je préfère écrire un message plutôt que téléphoner ou parler en face à face.","Je préfère parler de vive voix."],
+["J'aime les activités où je peux inventer des idées.","J'aime les activités où je sais exactement ce qu'il faut faire."],
+["Quand un(e) ami(e) a un souci, je le/la réconforte d'abord.","Quand un(e) ami(e) a un souci, je cherche d'abord une solution concrète."],
+["Je préfère improviser plutôt que suivre un plan.","Je préfère suivre un plan plutôt qu'improviser."]
+];
+/* ---------- Données : profils d'intérêts ---------- */
+var LETTERS = ["R","I","A","S","E","C"];
+var TYPES = {
+  R: { nom: "Le Bâtisseur", cat: "Réaliste", aime: "le concret : construire, réparer, bouger, travailler dehors ou avec des machines.", atouts: "habileté manuelle, sens pratique, endurance, fiabilité." },
+  I: { nom: "Le Chercheur", cat: "Investigateur", aime: "comprendre comment les choses marchent, analyser, enquêter, résoudre des problèmes.", atouts: "logique, rigueur, patience, curiosité." },
+  A: { nom: "Le Créatif", cat: "Artistique", aime: "imaginer, créer, t'exprimer, apporter une touche personnelle.", atouts: "originalité, sens esthétique, sensibilité, imagination." },
+  S: { nom: "L'Aidant", cat: "Social", aime: "le contact humain : écouter, aider, accueillir, expliquer, transmettre.", atouts: "empathie, patience, sens de la communication, esprit d'équipe." },
+  E: { nom: "L'Entrepreneur", cat: "Entreprenant", aime: "convaincre, décider, diriger, relever des défis, prendre des initiatives.", atouts: "confiance en toi, énergie, aisance à l'oral, sens de l'initiative." },
+  C: { nom: "L'Organisateur", cat: "Conventionnel", aime: "l'ordre, la précision, les méthodes claires, les chiffres, les tâches bien définies.", atouts: "rigueur, fiabilité, sens de l'organisation, sens du détail." }
+};
+/* ---------- Données : 12 grands domaines (l = lettres associées avec leur poids) ---------- */
+var DOMAINS = [
+ { n:1, t:"Accueil, tourisme, hôtellerie-restauration, événementiel", d:"Recevoir, renseigner et satisfaire des clients, des visiteurs ou des voyageurs ; préparer et servir des repas ; organiser des séjours et des événements.", m:"Hôte ou hôtesse d'accueil, réceptionniste d'hôtel, conseiller en séjour, agent de voyages, agent d'escale, serveur, cuisinier, organisateur d'événements", l:[["S",3],["E",2],["A",1],["R",1]] },
+ { n:2, t:"Commerce, vente, relation client, marketing", d:"Conseiller et vendre des produits ou des services, gérer un rayon ou un magasin, répondre aux clients, faire connaître une marque.", m:"Vendeur-conseil, responsable de rayon, chargé de clientèle, conseiller en banque ou en assurance, téléconseiller, commercial, étalagiste", l:[["E",3],["S",2],["C",1]] },
+ { n:3, t:"Administration, gestion, comptabilité, RH", d:"Faire fonctionner une entreprise ou un service : courriers, dossiers, factures, paie, recrutement, plannings.", m:"Assistant administratif, secrétaire, comptable, gestionnaire de paie, assistant RH", l:[["C",3],["E",2]] },
+ { n:4, t:"Transport et logistique", d:"Faire circuler les marchandises et les personnes : préparer des commandes, gérer des stocks, conduire, organiser des tournées.", m:"Préparateur de commandes, cariste, magasinier, conducteur routier, agent logistique, agent de transit", l:[["C",3],["R",2],["E",1]] },
+ { n:5, t:"Bâtiment et travaux publics", d:"Construire, rénover et entretenir des bâtiments, des routes et des réseaux.", m:"Maçon, électricien, plombier, menuisier, peintre en bâtiment, conducteur d'engins, conducteur de travaux", l:[["R",3],["C",2]] },
+ { n:6, t:"Industrie, maintenance, automobile, énergie", d:"Fabriquer, régler, entretenir et dépanner des machines, des véhicules et des installations.", m:"Mécanicien automobile, technicien de maintenance, soudeur, opérateur sur machine, électrotechnicien", l:[["R",3],["I",2],["C",1]] },
+ { n:7, t:"Numérique et informatique", d:"Installer, dépanner, développer et sécuriser des réseaux, des sites et des applications.", m:"Technicien d'assistance informatique, technicien réseaux, développeur web, administrateur systèmes", l:[["I",3],["R",2],["C",1],["A",0.5]] },
+ { n:8, t:"Arts, communication, mode, audiovisuel", d:"Créer, mettre en forme et diffuser des images, des messages, des vêtements ou des objets.", m:"Graphiste, photographe, monteur vidéo, community manager, styliste, bijoutier, décorateur, chargé de communication", l:[["A",3],["E",2]] },
+ { n:9, t:"Santé, social, services à la personne", d:"Soigner, accompagner et aider des personnes fragiles ou malades, à domicile ou en établissement.", m:"Aide-soignant, auxiliaire de puériculture, accompagnant éducatif et social, aide à domicile, ambulancier, préparateur en pharmacie, infirmier", l:[["S",3],["I",2],["R",1]] },
+ { n:10, t:"Éducation, animation, sport, petite enfance", d:"Éveiller, éduquer, animer et encadrer des enfants, des jeunes, des groupes ou des sportifs.", m:"Animateur socioculturel, éducateur de jeunes enfants, ATSEM, éducateur sportif, moniteur, professeur des écoles", l:[["S",3],["A",2],["E",1]] },
+ { n:11, t:"Nature, agriculture, environnement, animaux", d:"Cultiver, élever, entretenir et protéger les espaces naturels, les animaux et les ressources.", m:"Agriculteur, éleveur, jardinier-paysagiste, ouvrier forestier, soigneur animalier, technicien de l'environnement", l:[["R",3],["I",2],["S",1]] },
+ { n:12, t:"Sécurité, défense, justice, fonction publique", d:"Protéger les personnes et les biens, faire respecter les règles, servir le public dans les administrations. Plusieurs métiers passent par des concours.", m:"Policier, gendarme, sapeur-pompier, militaire, agent de sécurité, agent des douanes, agent administratif, greffier", l:[["S",3],["R",2],["C",1],["E",1]] }
+];
+/* ---------- Données : 16 profils de personnalité (d = domaines, du plus au moins fréquent) ---------- */
+var AXES = [["E","I"],["S","N"],["T","F"],["J","P"]];
+var AXLAB = { E:"Extraversion", I:"Introversion", S:"Concret", N:"Idées", T:"Tête", F:"Cœur", J:"Organisé", P:"Souple" };
+var PROFILS = {
+ ISTJ:{n:"Le Fiable", b:"Rigoureux, sérieux, respecte les règles et ses engagements.", d:[3,4,5,6,12]},
+ ISFJ:{n:"Le Protecteur", b:"Dévoué, attentionné, discret, a le sens du service.", d:[9,10,1,3]},
+ INFJ:{n:"L'Inspiré", b:"À l'écoute, idéaliste, cherche du sens dans son travail.", d:[9,10,8]},
+ INTJ:{n:"Le Stratège", b:"Indépendant, planificateur, pense à long terme.", d:[7,6,3]},
+ ISTP:{n:"Le Bricoleur", b:"Calme, pratique, aime comprendre et réparer.", d:[6,5,7,4]},
+ ISFP:{n:"L'Artisan sensible", b:"Discret, créatif, aime la nature et ce qui est beau.", d:[8,11,9,1]},
+ INFP:{n:"Le Rêveur engagé", b:"Idéaliste, créatif, guidé par de fortes valeurs.", d:[8,9,10]},
+ INTP:{n:"L'Analyste", b:"Curieux, logique, aime chercher et comprendre.", d:[7,6,11]},
+ ESTP:{n:"Le Fonceur", b:"Énergique, aime l'action, esprit pratique, goût du risque.", d:[2,4,5,10,12]},
+ ESFP:{n:"L'Animateur", b:"Enthousiaste, sociable, spontané, met de l'ambiance.", d:[1,10,2,8]},
+ ENFP:{n:"L'Enthousiaste", b:"Créatif, sociable, plein d'idées, a besoin de variété.", d:[8,10,1,2]},
+ ENTP:{n:"L'Innovateur", b:"Inventif, aime débattre, convaincre et relever des défis.", d:[2,7,8]},
+ ESTJ:{n:"L'Organisateur", b:"Organisé, direct, aime diriger et faire respecter les règles.", d:[3,2,4,5,12]},
+ ESFJ:{n:"Le Fédérateur", b:"Chaleureux, serviable, veut que chacun se sente bien.", d:[1,9,10,2]},
+ ENFJ:{n:"Le Guide", b:"Charismatique, motive les autres, à l'écoute.", d:[10,9,1,3]},
+ ENTJ:{n:"Le Meneur", b:"Déterminé, ambitieux, à l'aise pour décider et diriger.", d:[2,3,12,1]}
+};
+
+/* ---------- État ---------- */
+var app = document.getElementById("app");
+var state = { screen: "intro", i: 0, answers: new Array(100).fill(null), name: "", tie: {}, lock: false, copyText: "", copyMsg: "" };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ---------- Calculs ---------- */
+function compute() {
+  var R = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+  var n, a;
+  for (n = 1; n <= 60; n++) { R[LETTERS[(n - 1) % 6]] += state.answers[n - 1] || 0; }
+  var P = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  for (n = 61; n <= 100; n++) {
+    var ax = (n - 61) % 4, k = Math.floor((n - 61) / 4);
+    var p1 = AXES[ax][0], p2 = AXES[ax][1];
+    a = state.answers[n - 1];
+    var aPole = k % 2 === 0 ? p1 : p2, bPole = k % 2 === 0 ? p2 : p1;
+    P[a === "a" ? aPole : bPole] += 1;
+  }
+  var order = LETTERS.slice().sort(function (x, y) { return R[y] - R[x]; });
+  var code = "", ties = [];
+  AXES.forEach(function (pair, idx) {
+    var x = pair[0], y = pair[1], pick;
+    if (P[x] > P[y]) pick = x; else if (P[y] > P[x]) pick = y;
+    else { ties.push(idx); pick = state.tie[idx] || x; }
+    code += pick;
+  });
+  var prof = PROFILS[code];
+  var doms = DOMAINS.map(function (d) {
+    var sw = 0, s = 0;
+    d.l.forEach(function (lw) { sw += lw[1]; s += lw[1] * R[lw[0]]; });
+    var sc = s / sw;
+    var pos = prof.d.indexOf(d.n);
+    if (pos > -1) sc += [1, 0.7, 0.4, 0.2, 0.1][pos] || 0;
+    return { d: d, sc: sc };
+  }).sort(function (x, y) { return y.sc - x.sc; });
+  return { R: R, P: P, order: order, code: code, ties: ties, prof: prof, doms: doms };
+}
+
+/* ---------- Vues ---------- */
+function viewIntro() {
+  return '<div class="card">' +
+    '<div class="kicker">Orientation · Terminale Bac Pro</div>' +
+    '<h1 data-focus tabindex="-1">Quel profil pour quels métiers ?</h1>' +
+    '<p>Ce questionnaire t\'aide à repérer des grands domaines professionnels qui peuvent te correspondre. Ce n\'est pas un examen : il n\'est pas noté et il n\'y a ni bonne ni mauvaise réponse.</p>' +
+    '<ul class="clean">' +
+    '<li><b>100 questions</b>, environ 25 minutes : 60 questions sur ce que tu aimes faire, puis 40 sur ta façon d\'être.</li>' +
+    '<li>Réponds vite, avec ton premier réflexe, comme tu es vraiment.</li>' +
+    '<li>Pense à ce que tu aimerais faire, même si tu ne l\'as jamais essayé.</li>' +
+    '<li>Tu peux revenir à la question précédente avec le bouton « Retour ».</li>' +
+    '</ul>' +
+    '<label class="field" for="prenom">Ton prénom (facultatif, pour afficher tes résultats)</label>' +
+    '<input type="text" id="prenom" maxlength="30" autocomplete="off" value="' + esc(state.name) + '">' +
+    '<p class="hint">Tes réponses ne sont ni enregistrées ni envoyées : tout se calcule dans ton navigateur et disparaît quand tu fermes la page.</p>' +
+    '<div class="row" style="margin-top:18px"><button class="btn" data-act="start">Commencer</button></div>' +
+    '</div>';
+}
+
+function topbar(done) {
+  var pct = Math.round(done / 100 * 100);
+  return '<div class="topbar"><span>' + done + ' / 100</span><button class="btn ghost" style="min-height:40px;padding:6px 14px" data-act="restart">Recommencer</button></div>' +
+    '<div class="progress" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>';
+}
+
+function viewQuestion() {
+  var i = state.i, cur = state.answers[i], h = topbar(i);
+  if (i < 60) {
+    var labels = [["0", "Pas du tout"], ["1", "Un peu"], ["2", "Beaucoup"]];
+    h += '<div class="card"><div class="kicker">Partie A · Question ' + (i + 1) + ' sur 60</div>' +
+      '<p class="muted" style="margin:0">J\'aime ou j\'aimerais…</p>' +
+      '<div class="question" data-focus tabindex="-1">' + esc(QA[i]) + '</div>' +
+      '<div class="opts3">' + labels.map(function (l) {
+        return '<button class="opt' + (cur === Number(l[0]) ? " on" : "") + '" data-act="answer" data-v="' + l[0] + '"><span class="big">' + l[0] + '</span><span class="lbl">' + l[1] + '</span></button>';
+      }).join("") + '</div>';
+  } else {
+    var q = QB[i - 60];
+    h += '<div class="card"><div class="kicker">Partie B · Question ' + (i - 59) + ' sur 40</div>' +
+      '<div class="question" data-focus tabindex="-1">Choisis la phrase qui te ressemble le plus.</div>' +
+      '<div class="optsAB">' + ["a", "b"].map(function (L, k) {
+        return '<button class="optAB' + (cur === L ? " on" : "") + '" data-act="answer" data-v="' + L + '"><span class="ltr">' + L.toUpperCase() + '</span><span>' + esc(q[k]) + '</span></button>';
+      }).join("") + '</div>';
+  }
+  h += '<div class="nav"><button class="btn ghost" data-act="back"' + (i === 0 ? " disabled" : "") + '>← Retour</button><span></span></div>' +
+    '<p class="hint">Raccourcis clavier : ' + (i < 60 ? "touches 0, 1 ou 2" : "touches A ou B") + ', flèche gauche pour revenir.</p></div>';
+  return h;
+}
+
+function viewBetween() {
+  return topbar(60) + '<div class="card"><div class="kicker">Partie A terminée</div>' +
+    '<h2 data-focus tabindex="-1">Bravo, tu as fait plus de la moitié.</h2>' +
+    '<p>La partie B contient 40 questions. Pour chacune, choisis la phrase <b>A</b> ou <b>B</b> qui te ressemble le plus, même si aucune n\'est parfaite.</p>' +
+    '<div class="nav"><button class="btn ghost" data-act="back">← Retour</button><button class="btn" data-act="startB">Commencer la partie B</button></div></div>';
+}
+
+function bar(name, val, max, txt) {
+  var w = max > 0 ? Math.round(val / max * 100) : 0;
+  return '<div class="bar"><span class="name">' + name + '</span><span class="track" aria-hidden="true"><i style="width:' + w + '%"></i></span><span class="val">' + txt + '</span></div>';
+}
+
+function domCard(x, rank, top3) {
+  var d = x.d;
+  var chips = d.l.filter(function (lw) { return lw[1] >= 1; }).map(function (lw) {
+    return '<span class="chip' + (top3.indexOf(lw[0]) > -1 ? " hit" : "") + '" title="' + TYPES[lw[0]].cat + '">' + lw[0] + '</span>';
+  }).join("");
+  return '<div class="card dom">' + (rank ? '<div class="rank">Piste n° ' + rank + '</div>' : '') +
+    '<h3>' + d.n + '. ' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p>' +
+    '<p class="jobs"><b>Exemples de métiers :</b> ' + esc(d.m) + '.</p>' +
+    '<div>' + chips + '</div></div>';
+}
+
+function summaryText(c) {
+  var t = [];
+  t.push("Résultats du test « Quel profil pour quels métiers ? »" + (state.name ? " – " + state.name : ""));
+  t.push("Code d'intérêts : " + c.order.slice(0, 3).join("-") + " (" + c.order.map(function (L) { return L + " " + c.R[L] + "/20"; }).join(", ") + ")");
+  t.push("Profil de personnalité : " + c.code + " – " + c.prof.n);
+  t.push("Domaines à explorer en priorité :");
+  c.doms.slice(0, 3).forEach(function (x, k) { t.push((k + 1) + ". " + x.d.t); });
+  t.push("Ensuite : " + c.doms.slice(3, 6).map(function (x) { return x.d.t; }).join(" ; "));
+  return t.join("\n");
+}
+
+function viewResults() {
+  var c = compute(), top3 = c.order.slice(0, 3), h = "";
+  state.copyText = summaryText(c);
+  var maxScore = c.R[c.order[0]];
+  h += '<div class="card"><div class="kicker">Tes résultats' + (state.name ? " · " + esc(state.name) : "") + '</div>' +
+    '<h1 data-focus tabindex="-1">Ton code d\'intérêts</h1>' +
+    '<div class="code" aria-label="Code ' + top3.join(" ") + '">' + top3.join(" · ") + '</div>' +
+    '<p>Voici tes trois centres d\'intérêt les plus forts : <b>' + top3.map(function (L) { return TYPES[L].nom + " (" + L + ")"; }).join(", ") + '</b>.</p>';
+  if (maxScore < 8) h += '<p class="note">Tes notes sont plutôt basses. Si tu as répondu « pas du tout » à beaucoup d\'activités, recommence en pensant à ce que tu aimerais essayer, même sans l\'avoir déjà fait.</p>';
+  if (c.R[c.order[2]] === c.R[c.order[3]]) h += '<p class="note">Égalité pour la troisième place : lis aussi le profil ' + c.order[3] + ' (' + TYPES[c.order[3]].nom + ') et garde celui qui te parle le plus.</p>';
+  h += '<h3 style="margin-top:20px">Tes six scores (sur 20)</h3>' +
+    c.order.map(function (L) { return bar(L + " · " + TYPES[L].nom, c.R[L], 20, c.R[L] + "/20"); }).join("") + '</div>';
+
+  h += '<h2>Tes pistes de domaines</h2><p class="muted">Classement calculé à partir de tes centres d\'intérêt, légèrement ajusté par ton profil de personnalité. Les lettres colorées sont celles de ton code.</p>';
+  c.doms.slice(0, 3).forEach(function (x, k) { h += domCard(x, k + 1, top3); });
+  h += '<h3>À explorer ensuite</h3>';
+  c.doms.slice(3, 6).forEach(function (x, k) { h += domCard(x, k + 4, top3); });
+  h += '<details class="more"><summary>Voir les 6 autres domaines</summary>' +
+    c.doms.slice(6).map(function (x) { return domCard(x, 0, top3); }).join("") + '</details>';
+
+  h += '<h2>Tes profils d\'intérêts en détail</h2>';
+  top3.forEach(function (L) {
+    h += '<div class="card"><h3>' + L + ' · ' + TYPES[L].nom + ' (' + TYPES[L].cat + ')</h3>' +
+      '<p><b>Tu aimes :</b> ' + TYPES[L].aime + '</p><p><b>Tes atouts :</b> ' + TYPES[L].atouts + '</p></div>';
+  });
+
+  h += '<h2>Ta façon d\'être</h2><div class="card">' +
+    '<div class="code" style="font-size:2.4rem">' + c.code + '</div><h3>' + c.prof.n + '</h3><p>' + c.prof.b + '</p>' +
+    '<p class="jobs muted">Ce profil se sent souvent à l\'aise dans les domaines : ' + c.prof.d.map(function (n) { return n; }).join(", ") + ' (numéros de la liste ci-dessus).</p>';
+  c.ties.forEach(function (idx) {
+    var x = AXES[idx][0], y = AXES[idx][1], cur = state.tie[idx] || x;
+    h += '<div class="tie"><p style="margin:0 0 8px"><b>Égalité 5 contre 5</b> entre ' + x + ' (' + AXLAB[x] + ') et ' + y + ' (' + AXLAB[y] + '). Choisis la lettre qui te ressemble le plus :</p><div class="row">' +
+      [x, y].map(function (L) { return '<button class="btn' + (cur === L ? "" : " ghost") + '" data-act="tie" data-axis="' + idx + '" data-pole="' + L + '">' + L + ' – ' + AXLAB[L] + '</button>'; }).join("") + '</div></div>';
+  });
+  AXES.forEach(function (pair) {
+    var x = pair[0], y = pair[1];
+    h += '<div class="axis"><span class="l' + (c.P[x] > c.P[y] ? " win" : "") + '">' + AXLAB[x] + ' (' + x + ') <b>' + c.P[x] + '</b></span><span aria-hidden="true">·</span><span class="r' + (c.P[y] > c.P[x] ? " win" : "") + '"><b>' + c.P[y] + '</b> ' + AXLAB[y] + ' (' + y + ')</span></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><h3>Et maintenant ?</h3><ol class="clean"><li>Choisis un ou deux domaines qui t\'intriguent.</li><li>Cherche deux métiers de ces domaines et ce qu\'il faut comme diplôme.</li><li>Parles-en avec ton professeur principal ou le psychologue de l\'Éducation nationale.</li></ol>' +
+    '<div class="row" style="margin-top:16px"><button class="btn" data-act="copy">Copier mes résultats</button><button class="btn ghost" data-act="restart">Recommencer</button></div>' +
+    '<p id="copyMsg" class="hint" role="status">' + esc(state.copyMsg) + '</p>' +
+    '<div id="copyBox" hidden><textarea id="copyArea" readonly aria-label="Résumé de mes résultats">' + esc(state.copyText) + '</textarea></div>' +
+    '<p class="hint">Pour garder une trace, tu peux aussi faire une capture d\'écran.</p>' +
+    '<p><a href="https://www.onisep.fr/metier/les-quiz-de-l-onisep/quiz-quels-metiers-selon-mes-gouts" target="_blank" rel="noopener">Prolonger avec le quiz « Quels métiers selon mes goûts ? » de l\'Onisep</a></p></div>' +
+    '<p class="note">Ce questionnaire donne des tendances, pas un verdict : les centres d\'intérêt évoluent beaucoup à ton âge. Il a été rédigé pour un usage pédagogique à partir du modèle RIASEC et des quatre préférences du MBTI, et n\'a pas été validé scientifiquement. Un échange avec ton professeur principal ou un psychologue de l\'Éducation nationale lui donne tout son sens.</p>';
+  return h;
+}
+
+function render(keepScroll) {
+  var h;
+  if (state.screen === "intro") h = viewIntro();
+  else if (state.screen === "q") h = viewQuestion();
+  else if (state.screen === "between") h = viewBetween();
+  else h = viewResults();
+  app.innerHTML = h;
+  if (!keepScroll) window.scrollTo(0, 0);
+  var f = app.querySelector("[data-focus]");
+  if (f && state.screen !== "intro") f.focus({ preventScroll: true });
+}
+
+/* ---------- Actions ---------- */
+function handleAnswer(v) {
+  if (state.screen !== "q" || state.lock) return;
+  state.lock = true;
+  state.answers[state.i] = state.i < 60 ? Number(v) : v;
+  var sel = app.querySelectorAll("[data-act=answer]");
+  Array.prototype.forEach.call(sel, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === String(v)); });
+  setTimeout(function () {
+    state.lock = false;
+    state.i += 1;
+    if (state.i === 60) state.screen = "between";
+    else if (state.i >= 100) state.screen = "results";
+    render();
+  }, 160);
+}
+function goBack() {
+  if (state.lock) return;
+  if (state.screen === "between") { state.i = 59; state.screen = "q"; }
+  else if (state.screen === "q" && state.i > 0) { state.i -= 1; }
+  else return;
+  render();
+}
+function restart() {
+  state.screen = "intro"; state.i = 0; state.answers = new Array(100).fill(null); state.tie = {}; state.lock = false; state.copyMsg = "";
+  render();
+}
+function copyResults() {
+  var box = document.getElementById("copyBox"), area = document.getElementById("copyArea"), msg = document.getElementById("copyMsg");
+  function fallback() {
+    box.hidden = false; area.focus(); area.select();
+    state.copyMsg = "Copie automatique impossible ici : sélectionne le texte ci-dessous et copie-le.";
+    msg.textContent = state.copyMsg;
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.copyText).then(function () {
+        state.copyMsg = "Résultats copiés. Colle-les dans un message ou un document.";
+        msg.textContent = state.copyMsg;
+      }, fallback);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]");
+  if (!b) return;
+  var act = b.getAttribute("data-act");
+  if (act === "start") {
+    var inp = document.getElementById("prenom");
+    state.name = inp ? inp.value.trim().slice(0, 30) : "";
+    state.screen = "q"; state.i = 0; render();
+  } else if (act === "answer") handleAnswer(b.getAttribute("data-v"));
+  else if (act === "back") goBack();
+  else if (act === "startB") { state.screen = "q"; state.i = 60; render(); }
+  else if (act === "restart") restart();
+  else if (act === "tie") { state.tie[b.getAttribute("data-axis")] = b.getAttribute("data-pole"); render(true); }
+  else if (act === "copy") copyResults();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") {
+    if (tag === "INPUT" && e.key === "Enter" && state.screen === "intro") document.querySelector("[data-act=start]").click();
+    return;
+  }
+  if (state.screen !== "q") return;
+  var k = e.key.toLowerCase();
+  if (state.i < 60 && (k === "0" || k === "1" || k === "2")) { e.preventDefault(); handleAnswer(k); }
+  else if (state.i >= 60 && (k === "a" || k === "b")) { e.preventDefault(); handleAnswer(k); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); goBack(); }
+});
+
+render();
+</script>
+</body>
+</html>
